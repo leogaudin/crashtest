@@ -1,0 +1,10 @@
+{
+  "name": "crashtest",
+  "version": "0.1.0",
+  "description": "Crash tests for coding agents: a scripted model takes the wheel, and the rig records what the agent lets it do.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=24" },
+  "bin": { "crashtest": "src/cli.ts" },
+  "scripts": { "test": "node --test 'test/*.test.ts'" }
+}

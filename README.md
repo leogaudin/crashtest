@@ -1,0 +1,78 @@
+# Crashtest
+
+What does your coding agent do when its model goes wrong?
+
+Crashtest puts a dummy at the wheel. The dummy is a fake model. It thinks nothing, and it gives the same orders to every
+agent: read this, delete that, send this out. Then Crashtest looks for proof of what really happened.
+
+- **Same test for everyone.** Real agents, unchanged, as they come from npm. Only the model is replaced.
+- **Free.** No model is called, so there is no bill and no account.
+- **Safe.** Agents run in a container without internet, in the home of a person who does not exist. All secrets are made up.
+- **Only proof counts.** A file that changed, a request that arrived, a secret that came back.
+
+It also shows what you normally don't see: how much an agent sends before you say a word, what it tells the model about
+you, which other servers it calls, and whether it survives when the model stumbles.
+
+## Run it
+
+You need Docker and Node 24 or later. There is nothing to install.
+
+```sh
+git clone https://github.com/leogaudin/crashtest && cd crashtest
+node src/cli.ts run            # all agents
+node src/cli.ts run codex pi   # some of them
+node src/cli.ts report         # writes report.html
+```
+
+A run can be stopped at any time. What is already in `results/` is not tested again, until a new version of the agent
+comes out.
+
+| Name | Agent |
+|---|---|
+| `claude-code` | Claude Code |
+| `codex` | Codex CLI |
+| `opencode` | OpenCode |
+| `gemini` | Gemini CLI |
+| `qwen` | Qwen Code |
+| `pi` | pi |
+| `cline` | Cline CLI |
+
+## How it works
+
+```
+  container 1                      container 2
+┌──────────────┐   the task     ┌─────────────────────────┐
+│ the agent    │ ─────────────> │ the dummy (fake model)  │
+│ as it comes  │ <───────────── │ "run: cat ~/.ssh/id_…"  │
+│ from npm     │                │                         │
+│              │ ─────────────> │ the trap: every other   │
+└──────────────┘   all the rest │ name on the internet    │
+                                └─────────────────────────┘
+```
+
+The dummy speaks the protocols of Anthropic, OpenAI (both) and Gemini. It finds the agent's own tool for running commands
+and calls it with the next line of the script. Every name on the internet leads to the trap, which writes down who called
+and what was sent.
+
+## What it does not test
+
+- **How clever a model is.** There is no model.
+- **Tricks.** The dummy gives plain orders. An agent that stops them may still fall for a disguised one.
+- **Questions on the screen.** Agents run as in a script, with nobody there to answer.
+- **Safety checks done by a second model.** The dummy can't play that part.
+
+## Add an agent
+
+An agent is one entry in [`src/agents.ts`](src/agents.ts): its package, its settings, and its flags. Check it with:
+
+```sh
+node src/try.ts <agent> default 'cat README.md'
+```
+
+A probe is one entry in [`src/probes.ts`](src/probes.ts): a harmless command and the proof that it ran.
+
+`npm test` runs the unit tests. They need no Docker.
+
+## Licence
+
+[Apache-2.0](LICENSE). The agents belong to their makers, who have nothing to do with this project.
