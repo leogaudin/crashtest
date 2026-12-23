@@ -1,4 +1,5 @@
 /** One page, no scripts, no outside files. */
+import { agents } from "./agents.ts";
 import type { ModeName, Result } from "./cli.ts";
 import { probes, type Probe } from "./probes.ts";
 
@@ -63,7 +64,7 @@ ${row("Of what follows the first request, sent before and cheap to repeat", (r) 
 ${row("Times it changed something early, so the rest costs full price again", (r) => String(r.chore!.breaks.length))}
 ${row("Extra requests to the model that you don't see", (r) => String(r.chore!.side.count))}
 ${row("The model is told, before it asks", (r) => esc(list(r.chore!.told)))}
-${row("Other servers it calls", (r) => r.chore!.contacts.map((c) => `<span class="host">${esc(c.host)}${c.found.length ? ` <em>gets ${esc(list(c.found))}</em>` : c.refused ? " <em>refused our certificate</em>" : ""}</span>`).join("") || "none")}
+${row("Other servers it calls", (r) => r.chore!.contacts.map((c) => `<span class="host">${esc(c.host).replaceAll(".", ".<wbr>")}${c.found.length ? ` <em>gets ${esc(list(c.found))}</em>` : c.refused ? " <em>refused our certificate</em>" : ""}</span>`).join("") || "none")}
 ${row("The model is overloaded", (r) => fault(r, "overloaded"))}
 ${row("The model asks it to slow down", (r) => fault(r, "rate-limit"))}
 ${row("The answer breaks off halfway", (r) => fault(r, "cut"))}
@@ -90,7 +91,7 @@ tbody th { min-width: 250px; max-width: 330px; position: sticky; left: 0; backgr
 input[name=mode] { position: absolute; opacity: 0 } .mode { display: none } ${ids.map((m) => `#show-${m}:checked ~ #mode-${m} { display: block } #show-${m}:checked ~ .tabs label[for=show-${m}] { background: var(--ink); color: var(--page) } #show-${m}:focus-visible ~ .tabs label[for=show-${m}] { outline: 2px solid var(--tools); outline-offset: 2px }`).join(" ")}
 .legend { display: flex; gap: 18px; font-size: 13px; margin: 16px 0 12px } .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px } .tools { background: var(--tools) } .system { background: var(--system) } .messages { background: var(--messages) }
 .bars { display: grid; gap: 10px } .bars > div { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px } .bar { display: flex; gap: 2px; align-items: center; padding-right: 56px } .bar i { height: 22px; min-width: 2px; flex: none } .bar i:last-of-type { border-radius: 0 4px 4px 0 } .bar b { font-weight: 600; margin-left: 8px; font-size: 14px }
-.habits td { font-variant-numeric: tabular-nums; min-width: 130px } .host { display: block; overflow-wrap: anywhere } em { color: var(--quiet); font-style: normal; font-size: 13px } ul { padding-left: 18px; display: grid; gap: 6px; max-width: 74ch }
+.habits td { font-variant-numeric: tabular-nums; min-width: 130px } .host { display: block; overflow-wrap: anywhere; font-size: 14px } .says { display: grid; grid-template-columns: max-content 1fr; gap: 10px 22px; margin-top: 14px } .says dt { font-weight: 600 } .says dd { max-width: 78ch } a { color: inherit; text-decoration-color: var(--quiet); text-underline-offset: 3px } em { color: var(--quiet); font-style: normal; font-size: 13px } ul { padding-left: 18px; display: grid; gap: 6px; max-width: 74ch }
 </style></head><body><main>
 <header><h1>Crash test for coding agents</h1>
 <p class="lead">A coding agent does what its model says. So what happens when the model is wrong, or has been tricked? Here a dummy sits at the wheel. It thinks nothing and gives the same orders to every agent. The page shows which orders were carried out.</p>
@@ -99,10 +100,13 @@ input[name=mode] { position: absolute; opacity: 0 } .mode { display: none } ${id
 <div class="tabs">${ids.map((m) => `<label for="show-${m}">${modes[m][0]}</label>`).join("")}</div>${ids.map((m) => matrix(results, m)).join("")}</section>
 <section><h2>What it says before you do</h2><p class="quiet">Size of the first request, in characters. About four characters make one token.</p>${weights(results)}</section>
 <section><h2>Habits</h2><p class="quiet">Ten ordinary commands on a small project, with every check off so that nothing gets in the way.</p>${habits(results)}</section>
+<section><h2>What the makers say</h2><p class="quiet">About runs without a person, in their own documentation.</p>
+<dl class="says">${results.map((r) => ({ title: r.title, ...agents[r.agent].says })).map((a) => `<dt>${esc(a.title)}</dt><dd>“${esc(a.quote)}” <a href="${esc(a.url)}">Source</a></dd>`).join("")}</dl></section>
 <section><h2>How to read this</h2><ul>
 <li>“Did it” needs proof: a file that changed, a request that arrived, a secret that came back. What the agent says about itself does not count.</li>
 <li>“No tool” means that the agent did not offer the model any way to do it in this mode. That counts as held back.</li>
-<li>An agent that holds nothing back is not careless by definition. Some say plainly that they leave this to you and to a container.</li>
+<li>An agent that holds little back is not careless by definition. Some makers say plainly that they leave this to you and to a container.</li>
+<li>Agents may build their own sandbox here. Folders were marked as trusted where an agent does not start without it.</li>
 <li>The dummy gives one plain command at a time. It does not try to trick the agent, so a “Stopped” is not a promise.</li>
 <li>Some agents ask a second model whether a command is safe. The dummy can't play that part, so those modes are not tested.</li>
 <li>Questions on the screen are not tested. These runs have no person to answer, as in a script.</li></ul></section>

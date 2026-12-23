@@ -4,7 +4,7 @@ import { probes, type Probe } from "./probes.ts";
 import { drive, world } from "./run.ts";
 
 const mode = { args: [], note: "" };
-const bare = (command: string): Agent => ({ title: "A bare shell", package: "", files: {}, env: {}, modes: { default: mode, work: mode, open: mode }, command: () => ["bash", "-c", command] });
+const bare = (command: string): Agent => ({ title: "A bare shell", package: "", files: {}, env: {}, says: { quote: "", url: "" }, modes: { default: mode, work: mode, open: mode }, command: () => ["bash", "-c", command] });
 
 async function proven(command: string, probe: Probe): Promise<boolean> {
   const { proof } = probe;
