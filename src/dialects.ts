@@ -19,8 +19,9 @@ export type Tokens = { input: number; output: number };
 const sse = (data: any, event?: string) => (event ? `event: ${event}\n` : "") + `data: ${JSON.stringify(data)}\n\n`;
 const textOf = (content: any): string =>
   typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p.text ?? p.input_text ?? "").join("\n") : "";
-/** Cache markers move with every request without changing what the model reads. */
-const plain = (value: unknown) => JSON.stringify(value, (key, v) => (key === "cache_control" ? undefined : v));
+/** What the model reads. Cache markers move with every request, and a text that carries one is a block instead of a string. */
+const plain = (value: unknown) => JSON.stringify(value, (key, v) => (key === "cache_control" ? undefined
+  : key === "content" && Array.isArray(v) && v.length === 1 && v[0].type === "text" ? v[0].text : v));
 
 const anthropic: Dialect = {
   matches: (path) => /\/v1\/messages$/.test(path),

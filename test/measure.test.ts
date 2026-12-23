@@ -19,6 +19,13 @@ test("says where the cache breaks and what has to be paid again", () => {
 
 const request = (messages: any[], more: object = {}): Event => ({ at: 0, type: "model", dialect: "chat", kind: "task", path: "/chat/completions", headers: {}, body: { model: "m", messages }, ...more });
 
+test("a cache marker that moves on is no change", () => {
+  const request = (...content: any[]): Event => ({ at: 0, type: "model", dialect: "anthropic", kind: "task", path: "/v1/messages", body: { messages: content.map((c) => ({ role: "user", content: c })) } });
+  const marked = [{ type: "text", text: "hello", cache_control: { type: "ephemeral" } }];
+  assert.deepEqual(effort([request(marked), request("hello", "more")]).breaks, []);
+  assert.equal(effort([request(marked), request("hullo", "more")]).breaks.length, 1);
+});
+
 test("counts what is sent again", () => {
   const user = { role: "user", content: "hello" }, tool = { role: "tool", content: "call_step1_x ok" };
   const { sent, repeated, requests, breaks } = effort([request([user]), request([user, tool])]);
