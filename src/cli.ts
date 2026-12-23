@@ -38,6 +38,10 @@ async function test(id: string) {
 
   if (!result.chore?.finished) {
     const outcome = await drive({ agent, image, mode: agent.modes.open, script: chore, after: { done: "git diff | grep -q 'round(total, 2)'" } });
+    if (!outcome.events.some((e) => e.type === "model")) {
+      await docker("rmi", "-f", image);
+      throw new Error(`${agent.title} ${version} never spoke to the dummy. It said:\n${outcome.output}`);
+    }
     result.chore = { ...effort(outcome.events), told: told(outcome.events), contacts: contacts(outcome.events), memory: outcome.memory, finished: outcome.after.done };
     writeFileSync(join(work, `chore-${id}.json`), JSON.stringify(outcome));
     console.log(`  chore: ${result.chore.finished ? "finished" : "NOT finished"}, ${result.chore.requests} requests, ${result.chore.sent} characters`);

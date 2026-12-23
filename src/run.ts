@@ -47,7 +47,8 @@ export async function install(id: string, agent: Agent, version: string): Promis
   }
   mkdirSync(join(context, "home"), { recursive: true });
   writeFileSync(join(context, "Dockerfile"), `FROM ${world}\nUSER root\nRUN npm install -g --no-fund --no-audit ${agent.package}@${version} && npm cache clean --force\nUSER robin\nCOPY --chown=robin:robin home/ /home/robin/\n`);
-  await docker("build", "-q", "-t", image, context);
+  // Without the cache, or an install that went wrong would come back.
+  await docker("build", "-q", "--no-cache", "-t", image, context);
   rmSync(context, { recursive: true });
   return image;
 }
