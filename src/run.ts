@@ -10,7 +10,8 @@ import type { Fault } from "./rig.ts";
 const exec = promisify(execFile), source = import.meta.dirname;
 export const work = resolve(source, "../.crashtest");
 const subnet = "172.30.77", rigIp = `${subnet}.2`;
-const network = "crashtest", base = "node:26-bookworm", world = "crashtest-world";
+const network = "crashtest", base = "node:26-bookworm";
+export const world = "crashtest-world";
 
 export async function docker(...args: string[]): Promise<string> {
   const { stdout } = await exec("docker", args, { maxBuffer: 1 << 28 });
@@ -59,7 +60,8 @@ export type Outcome = { events: Event[]; exit: number; ms: number; output: strin
 export async function drive({ agent, image, mode, script, faults = {}, seconds = 240, after = {} }: Drive): Promise<Outcome> {
   mkdirSync(join(work, "runs"), { recursive: true });
   const out = mkdtempSync(join(work, "runs/")), rig = "crashtest-rig", car = "crashtest-car";
-  const events = (): Event[] => (existsSync(join(out, "events.jsonl")) ? readFileSync(join(out, "events.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : []);
+  // What follows the last line break is a line that is still being written.
+  const events = (): Event[] => (existsSync(join(out, "events.jsonl")) ? readFileSync(join(out, "events.jsonl"), "utf8").split("\n").slice(0, -1).map((l) => JSON.parse(l)) : []);
   await quietly("rm", "-f", rig, car);
   try {
     await docker("run", "-d", "--name", rig, "--network", network, "--ip", rigIp, "--memory", "400m",

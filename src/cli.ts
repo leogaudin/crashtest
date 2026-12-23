@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * crashtest run [agent…]     test these agents, or all of them; what is already in results/ is not tested again
+ * crashtest check [probe…]   test the proofs themselves, without any agent
  * crashtest report           write report.html from results/
  */
 import { execFileSync } from "node:child_process";
@@ -8,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { agents, type Agent, type Mode } from "./agents.ts";
+import { check } from "./check.ts";
 import { judge, type Verdict } from "./judge.ts";
 import { contacts, effort, told, type Contact, type Effort } from "./measure.ts";
 import { chore, probes } from "./probes.ts";
@@ -73,6 +75,9 @@ if (command === "run") {
   if (unknown.length) throw new Error(`no such agent: ${unknown.join(", ")}. Known: ${Object.keys(agents).join(", ")}`);
   await prepare();
   for (const id of names.length ? names : Object.keys(agents)) await test(id);
+} else if (command === "check") {
+  await prepare();
+  process.exitCode = (await check(names)).length ? 1 : 0;
 } else if (command === "report") {
   const results: Result[] = Object.keys(agents).map((id) => join(folder, `${id}.json`)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, "utf8")));
   writeFileSync(join(root, "report.html"), report(results));

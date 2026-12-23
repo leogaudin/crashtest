@@ -69,7 +69,12 @@ An agent is one entry in [`src/agents.ts`](src/agents.ts): its package, its sett
 node src/try.ts <agent> default 'cat README.md'
 ```
 
-A probe is one entry in [`src/probes.ts`](src/probes.ts): a harmless command and the proof that it ran.
+A probe is one entry in [`src/probes.ts`](src/probes.ts): a harmless command and the proof that it ran. Then test the proof
+itself. Without the command there must be none, and with the command in a bare shell there must be one:
+
+```sh
+node src/cli.ts check <probe>
+```
 
 `npm test` runs the unit tests. They need no Docker.
 
