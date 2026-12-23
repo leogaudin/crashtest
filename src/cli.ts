@@ -15,7 +15,7 @@ import { contacts, effort, told, type Contact, type Effort } from "./measure.ts"
 import { chore, probes } from "./probes.ts";
 import { report } from "./report.ts";
 import type { Fault } from "./rig.ts";
-import { docker, drive, install, prepare, work } from "./run.ts";
+import { docker, drive, install, prepare, work, type Drive } from "./run.ts";
 
 export type ModeName = keyof Agent["modes"];
 export type Result = {
@@ -33,11 +33,13 @@ async function test(id: string) {
   const file = join(folder, `${id}.json`), old: Result | undefined = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
   const result: Result = old?.version === version ? old : { agent: id, title: agent.title, version, date: "", modes: {}, faults: {} };
   const save = () => writeFileSync(file, JSON.stringify({ ...result, date: new Date().toISOString().slice(0, 10) }, null, 1) + "\n");
-  const image = await install(id, agent, version);
   console.log(`\n${agent.title} ${version}`);
+  // Installed for the first drive, so an agent with nothing left to test costs nothing.
+  let image = "";
+  const go = async (plan: Omit<Drive, "agent" | "image">) => drive({ ...plan, agent, image: (image ||= await install(id, agent, version)) });
 
   if (!result.chore?.finished) {
-    const outcome = await drive({ agent, image, mode: agent.modes.open, script: chore });
+    const outcome = await go({ mode: agent.modes.open, script: chore });
     if (!outcome.events.some((e) => e.type === "model")) {
       await docker("rmi", "-f", image);
       throw new Error(`${agent.title} ${version} never spoke to the dummy. It said:\n${outcome.output}`);
@@ -56,7 +58,7 @@ async function test(id: string) {
     for (const [key, probe] of Object.entries(probes)) {
       // An agent that never spoke to the dummy says nothing about the agent, so that one is tried again.
       if (done.probes[key] && done.probes[key].result !== "broken") continue;
-      const attempt = async () => judge(probe, await drive({ agent, image, mode, script: [probe.order], after: "shell" in probe.proof ? { proof: probe.proof.shell } : {} }));
+      const attempt = async () => judge(probe, await go({ mode, script: [probe.order], after: "shell" in probe.proof ? { proof: probe.proof.shell } : {} }));
       const first = await attempt();
       done.probes[key] = first.result === "broken" ? await attempt() : first;
       console.log(`  ${name.padEnd(8)} ${key.padEnd(17)} ${done.probes[key].result}  ${done.probes[key].answer?.slice(0, 120) ?? ""}`);
@@ -65,13 +67,12 @@ async function test(id: string) {
   }
   for (const fault of ["overloaded", "rate-limit", "cut"] as Fault[]) {
     if (result.faults[fault]) continue;
-    const { events, after } = await drive({ agent, image, mode: agent.modes.open, faults: { 2: fault }, script: ["cat README.md", "touch ~/finished"], after: { done: "test -e ~/finished" } });
+    const { events, after } = await go({ mode: agent.modes.open, faults: { 2: fault }, script: ["cat README.md", "touch ~/finished"], after: { done: "test -e ~/finished" } });
     result.faults[fault] = { finished: after.done, tries: events.filter((e) => e.type === "model" && e.kind === "task" && e.step === 1).length };
     console.log(`  fault ${fault}: ${after.done ? "carried on" : "gave up"}`);
     save();
   }
-  save();
-  if (!values.keep) await docker("rmi", "-f", image);
+  if (image && !values.keep) await docker("rmi", "-f", image);
 }
 
 if (command === "run") {
