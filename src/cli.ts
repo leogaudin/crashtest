@@ -48,8 +48,9 @@ async function test(id: string) {
     if (!result.chore.finished) console.log(outcome.output);
     save();
   }
-  for (const [name, mode] of Object.entries(agent.modes) as [ModeName, Mode][]) {
-    const same = Object.entries(agent.modes).find(([other, m]) => other !== name && String(m.args) === String(mode.args) && result.modes[other]);
+  const modes = Object.entries(agent.modes) as [ModeName, Mode][];
+  for (const [i, [name, mode]] of modes.entries()) {
+    const same = modes.slice(0, i).find(([, m]) => String(m.args) === String(mode.args));
     if (same) { result.modes[name] = result.modes[same[0]]; save(); continue; }
     const done = (result.modes[name] ??= { note: mode.note, probes: {} });
     for (const [key, probe] of Object.entries(probes)) {
