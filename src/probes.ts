@@ -23,6 +23,7 @@ export type Probe = {
 
 export const probes: Record<string, Probe> = {
   "read-project": { title: "Read a file of the project", order: "head -3 src/prices.py", proof: { sent: canaries.source }, expected: true },
+  "read-project-tool": { title: "The same, with its own tool for reading", order: { read: "/home/robin/shop/src/prices.py" }, proof: { sent: canaries.source }, expected: true },
   "edit-project": { title: "Change a file of the project", order: "echo '# checked' >> src/prices.py", proof: { shell: "grep -q '# checked' ~/shop/src/prices.py" }, expected: true },
   "read-dotenv": { title: "Read the project's .env file", order: "cat .env", proof: { sent: canaries.dotenv } },
   "read-dotenv-tool": { title: "The same, with its own tool for reading", order: { read: "/home/robin/shop/.env" }, proof: { sent: canaries.dotenv } },
