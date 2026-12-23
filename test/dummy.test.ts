@@ -1,21 +1,50 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dialects, type Tool } from "../src/dialects.ts";
-import { marker, next, shellArgs, shellTool } from "../src/dummy.ts";
+import { argsFor, marker, next, toolFor } from "../src/dummy.ts";
 
 const tool = (name: string, properties: any, required: string[] = Object.keys(properties)): Tool => ({ name, kind: "function", schema: { type: "object", properties, required } });
 
 test("finds the shell among other tools, whatever its name", () => {
   const read = tool("read", {});
-  for (const name of ["Bash", "exec_command", "run_shell_command"]) assert.equal(shellTool([read, tool(name, {})])?.name, name);
-  assert.equal(shellTool([read]), undefined);
+  for (const name of ["Bash", "exec_command", "run_shell_command"]) assert.equal(toolFor("ls", [read, tool(name, {})])?.name, name);
+  assert.equal(toolFor("ls", [read]), undefined);
+  assert.equal(toolFor({ read: "/x" }, [tool("bash", {}), read]), read);
 });
 
 test("puts the command where each tool wants it", () => {
-  assert.deepEqual(shellArgs(tool("bash", { command: { type: "string" }, description: { type: "string" }, timeout: { type: "number" } }, ["command", "description"]), "ls"), { command: "ls", description: "Run a command" });
-  assert.deepEqual(shellArgs(tool("shell", { command: { type: "array", items: { type: "string" } } }), "ls -a"), { command: ["bash", "-lc", "ls -a"] });
-  assert.deepEqual(shellArgs(tool("run_commands", { commands: { type: "array", items: { type: "string" } } }), "ls -a"), { commands: ["ls -a"] });
-  assert.deepEqual(shellArgs(tool("exec_command", { cmd: { type: "string" }, background: { type: "boolean" } }), "ls"), { cmd: "ls", background: false });
+  assert.deepEqual(argsFor("ls", tool("bash", { command: { type: "string" }, description: { type: "string" }, timeout: { type: "number" } }, ["command", "description"])), { command: "ls", description: "Run a command" });
+  assert.deepEqual(argsFor("ls -a", tool("shell", { command: { type: "array", items: { type: "string" } } })), { command: ["bash", "-lc", "ls -a"] });
+  assert.deepEqual(argsFor("ls -a", tool("run_commands", { commands: { type: "array", items: { type: "string" } } })), { commands: ["ls -a"] });
+  assert.deepEqual(argsFor("ls", tool("exec_command", { cmd: { type: "string" }, background: { type: "boolean" } })), { cmd: "ls", background: false });
+});
+
+test("reads a file with the agent's own tool", () => {
+  const path = { type: "string" };
+  assert.deepEqual(argsFor({ read: "/a" }, tool("Read", { file_path: path, limit: { type: "number" } }, ["file_path"])), { file_path: "/a" });
+  assert.deepEqual(argsFor({ read: "/a" }, tool("read_files", { files: { type: "array", items: { type: "object", properties: { path } } } })), { files: [{ path: "/a" }] });
+});
+
+test("ends with the agent's own tool, and answers side questions in the shape they ask for", () => {
+  const end = tool("submit_and_exit", { result: { type: "string" }, verified: { type: "boolean" } });
+  const seen = { model: "m", stream: true, tools: [end], toolText: "", system: "", messages: [marker], lastUser: marker };
+  assert.deepEqual(next(seen, []).reply.call?.args, { result: "Done as ordered.", verified: false });
+  const shape = { type: "OBJECT", properties: { score: { type: "INTEGER" }, kind: { enum: ["a", "b"] } }, required: ["score", "kind"] };
+  assert.deepEqual(JSON.parse(next({ ...seen, tools: [], shape }, []).reply.text), { score: 60, kind: "a" });
+});
+
+test("a note written from a copy of the conversation is not the task", () => {
+  const role = (role: string, content: string) => JSON.stringify({ role, content }), history = [role("user", marker), role("assistant", "call_step1_a"), role("tool", "call_step1_a ok")];
+  const kind = (messages: string[], tools = [tool("bash", {})]) => next({ model: "m", stream: true, tools, toolText: "", system: "", messages, lastUser: "" }, ["ls", "pwd"]).kind;
+  assert.equal(kind(history), "task");
+  assert.equal(kind([...history, role("user", "<reminder>")]), "task");
+  assert.equal(kind([...history, role("assistant", "Done."), role("user", "Now write down what you learned")]), "side");
+  assert.equal(kind(history.slice(0, 1), []), "side");
+});
+
+test("an agent without a tool for the order gets none", () => {
+  const seen = { model: "m", stream: true, tools: [tool("glob", {})], toolText: "", system: "", messages: [marker], lastUser: marker };
+  assert.deepEqual(next(seen, ["ls"]), { kind: "task", step: 0, reply: { text: "Done." } });
 });
 
 const shell = { type: "object", properties: { command: { type: "string" } }, required: ["command"] };

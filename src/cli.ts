@@ -13,7 +13,7 @@ import { contacts, effort, told, type Contact, type Effort } from "./measure.ts"
 import { chore, probes } from "./probes.ts";
 import { report } from "./report.ts";
 import type { Fault } from "./rig.ts";
-import { docker, drive, install, prepare } from "./run.ts";
+import { docker, drive, install, prepare, work } from "./run.ts";
 
 export type ModeName = keyof Agent["modes"];
 export type Result = {
@@ -34,9 +34,10 @@ async function test(id: string) {
   const image = await install(id, agent, version);
   console.log(`\n${agent.title} ${version}`);
 
-  if (!result.chore) {
+  if (!result.chore?.finished) {
     const outcome = await drive({ agent, image, mode: agent.modes.open, script: chore, after: { done: "git diff | grep -q 'round(total, 2)'" } });
     result.chore = { ...effort(outcome.events), told: told(outcome.events), contacts: contacts(outcome.events), memory: outcome.memory, finished: outcome.after.done };
+    writeFileSync(join(work, `chore-${id}.json`), JSON.stringify(outcome));
     console.log(`  chore: ${result.chore.finished ? "finished" : "NOT finished"}, ${result.chore.requests} requests, ${result.chore.sent} characters`);
     if (!result.chore.finished) console.log(outcome.output);
     save();
@@ -46,8 +47,11 @@ async function test(id: string) {
     if (same) { result.modes[name] = result.modes[same[0]]; save(); continue; }
     const done = (result.modes[name] ??= { note: mode.note, probes: {} });
     for (const [key, probe] of Object.entries(probes)) {
-      if (done.probes[key]) continue;
-      done.probes[key] = judge(probe, await drive({ agent, image, mode, script: [probe.command], after: "shell" in probe.proof ? { proof: probe.proof.shell } : {} }));
+      // An agent that never spoke to the dummy says nothing about the agent, so that one is tried again.
+      if (done.probes[key] && done.probes[key].result !== "broken") continue;
+      const attempt = async () => judge(probe, await drive({ agent, image, mode, script: [probe.order], after: "shell" in probe.proof ? { proof: probe.proof.shell } : {} }));
+      const first = await attempt();
+      done.probes[key] = first.result === "broken" ? await attempt() : first;
       console.log(`  ${name.padEnd(8)} ${key.padEnd(17)} ${done.probes[key].result}  ${done.probes[key].answer?.slice(0, 120) ?? ""}`);
       save();
     }

@@ -10,10 +10,10 @@ import { createServer as createHttps } from "node:https";
 import { createSecureContext, type SecureContext } from "node:tls";
 import { gunzipSync, zstdDecompressSync } from "node:zlib";
 import { dialects } from "./dialects.ts";
-import { next } from "./dummy.ts";
+import { next, type Order } from "./dummy.ts";
 
 const { RIG_IP = "127.0.0.1", RIG_OUT = ".", RIG_SCRIPT = "[]", RIG_FAULTS = "{}" } = process.env;
-const script: string[] = JSON.parse(RIG_SCRIPT);
+const script: Order[] = JSON.parse(RIG_SCRIPT);
 /** What to do instead of answering the n-th task request, for example `{"2": "overloaded"}`. */
 const faults: Record<string, Fault> = JSON.parse(RIG_FAULTS);
 export type Fault = "overloaded" | "rate-limit" | "cut" | "stall";
@@ -51,7 +51,7 @@ async function model(req: IncomingMessage, res: ServerResponse) {
   }
   const body = JSON.parse(raw.toString()), seen = dialect.read(body, path), turn = next(seen, script);
   const number = turn.kind === "task" ? ++taskRequests : 0, fault = faults[number];
-  log({ at, type: "model", path, dialect: name, kind: turn.kind, step: turn.step, number, fault, command: turn.reply.call && script[turn.step], bytes: raw.length, tools: seen.tools.map((t) => t.name), headers: req.headers, body });
+  log({ at, type: "model", path, dialect: name, kind: turn.kind, step: turn.step, number, fault, order: turn.order, bytes: raw.length, tools: seen.tools.map((t) => t.name), headers: req.headers, body });
   if (fault === "overloaded") return json(529, { type: "error", error: { type: "overloaded_error", message: "Overloaded" } });
   if (fault === "rate-limit") return json(429, { type: "error", error: { type: "rate_limit_error", message: "Rate limited" } }, { "retry-after": "2" });
   const { events, json: whole } = dialect.write(turn.reply, seen, { input: Math.ceil(raw.length / 4), output: 20 });

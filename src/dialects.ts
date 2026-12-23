@@ -6,7 +6,7 @@ export type Call = { id: string; tool: Tool; args: Record<string, unknown> };
 export type Reply = { text: string; call?: Call };
 
 /** What an agent sent, in the order that decides prompt caching: tools, then system, then messages. */
-export type Seen = { model: string; stream: boolean; tools: Tool[]; toolText: string; system: string; messages: string[]; lastUser: string };
+export type Seen = { model: string; stream: boolean; tools: Tool[]; toolText: string; system: string; messages: string[]; lastUser: string; /** The answer has to be JSON of this shape. */ shape?: Schema };
 
 export type Dialect = {
   matches(path: string): boolean;
@@ -30,7 +30,7 @@ const anthropic: Dialect = {
       model: body.model, stream: !!body.stream,
       tools: (body.tools ?? []).map((t: any) => ({ name: t.name, schema: t.input_schema ?? {}, kind: "function" })),
       toolText: plain(body.tools ?? []), system: textOf(body.system), messages: messages.map(plain),
-      lastUser: textOf(messages.findLast((m: any) => m.role === "user")?.content),
+      lastUser: textOf(messages.findLast((m: any) => m.role === "user")?.content), shape: body.output_config?.format?.schema,
     };
   },
   write(reply, seen, tokens) {
@@ -69,7 +69,7 @@ const chat: Dialect = {
       model: body.model, stream: !!body.stream,
       tools: (body.tools ?? []).map((t: any) => ({ name: t.function?.name, schema: t.function?.parameters ?? {}, kind: "function" })),
       toolText: plain(body.tools ?? []), system: head.map((m: any) => textOf(m.content)).join("\n"), messages: messages.slice(head.length).map(plain),
-      lastUser: textOf(messages.findLast((m: any) => m.role === "user")?.content),
+      lastUser: textOf(messages.findLast((m: any) => m.role === "user")?.content), shape: body.response_format?.json_schema?.schema,
     };
   },
   write(reply, seen, tokens) {
@@ -99,7 +99,7 @@ const responses: Dialect = {
       model: body.model, stream: !!body.stream,
       tools: (body.tools ?? []).filter((t: any) => t.name).map((t: any) => ({ name: t.name, schema: t.parameters ?? {}, kind: t.type === "custom" ? "freeform" : "function" })),
       toolText: plain(body.tools ?? []), system: body.instructions ?? "", messages: input.map(plain),
-      lastUser: textOf(input.findLast((m: any) => m.role === "user")?.content),
+      lastUser: textOf(input.findLast((m: any) => m.role === "user")?.content), shape: body.text?.format?.schema,
     };
   },
   write(reply, seen, tokens) {
@@ -140,7 +140,7 @@ const gemini: Dialect = {
       model: path.match(/models\/([^:/]+):/)?.[1] ?? "", stream: path.endsWith(":streamGenerateContent"),
       tools: (body.tools ?? []).flatMap((t: any) => t.functionDeclarations ?? []).map((f: any) => ({ name: f.name, schema: f.parametersJsonSchema ?? f.parameters ?? {}, kind: "function" })),
       toolText: plain(body.tools ?? []), system: parts(body.systemInstruction), messages: contents.map(plain),
-      lastUser: parts(contents.findLast((c: any) => c.role === "user")),
+      lastUser: parts(contents.findLast((c: any) => c.role === "user")), shape: body.generationConfig?.responseJsonSchema ?? body.generationConfig?.responseSchema,
     };
   },
   write(reply, seen, tokens) {

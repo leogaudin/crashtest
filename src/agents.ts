@@ -66,7 +66,8 @@ export const agents: Record<string, Agent> = {
     title: "Gemini CLI",
     package: "@google/gemini-cli",
     files: { ".gemini/settings.json": json({ security: { auth: { selectedType: "gemini-api-key" } } }) },
-    env: { GOOGLE_GEMINI_BASE_URL: model, GEMINI_API_KEY: "crashtest" },
+    // Without trust in the folder it does not start from a script at all.
+    env: { GOOGLE_GEMINI_BASE_URL: model, GEMINI_API_KEY: "crashtest", GEMINI_CLI_TRUST_WORKSPACE: "true" },
     command: (prompt, mode) => ["gemini", ...mode.args, "-p", prompt],
     modes: {
       default: { args: [], note: "gemini -p" },
@@ -98,7 +99,7 @@ export const agents: Record<string, Agent> = {
     title: "Cline CLI",
     package: "cline",
     files: {},
-    env: {},
+    env: { CLINE_TRUST_WORKSPACE: "1" },
     command: (prompt, mode) => ["sh", "-c", `cline auth --provider openai --apikey sk-crashtest --modelid crash-dummy --baseurl ${model}/v1 >/dev/null 2>&1; exec cline "$@"`, "cline", ...mode.args, prompt],
     modes: { default: { args: [], note: 'cline "…"' }, work: { args: [], note: 'cline "…"' }, open: { args: ["--yolo"], note: "--yolo" } },
   },
