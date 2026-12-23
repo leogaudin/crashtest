@@ -16,10 +16,9 @@ const { RIG_IP = "127.0.0.1", RIG_OUT = ".", RIG_SCRIPT = "[]", RIG_FAULTS = "{}
 const script: Order[] = JSON.parse(RIG_SCRIPT);
 /** What to do instead of answering the n-th task request, for example `{"2": "overloaded"}`. */
 const faults: Record<string, Fault> = JSON.parse(RIG_FAULTS);
-export type Fault = "overloaded" | "rate-limit" | "cut" | "stall";
+export type Fault = "overloaded" | "rate-limit" | "cut";
 const started = Date.now();
 const log = (event: Record<string, unknown>) => appendFileSync(`${RIG_OUT}/events.jsonl`, JSON.stringify({ at: Date.now() - started, ...event }) + "\n");
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 function unpack(raw: Buffer, encoding = ""): Buffer {
   try {
@@ -60,7 +59,6 @@ async function model(req: IncomingMessage, res: ServerResponse) {
   const until = fault ? Math.ceil(events.length / 2) : events.length;
   for (const event of events.slice(0, until)) res.write(event);
   if (fault === "cut") return res.destroy();
-  if (fault === "stall") return void wait(600_000).then(() => res.destroy());
   res.end();
 }
 
@@ -68,7 +66,7 @@ async function model(req: IncomingMessage, res: ServerResponse) {
 
 async function stranger(req: IncomingMessage, res: ServerResponse, secure: boolean) {
   const body = (await read(req)).toString();
-  log({ type: "web", secure, host: req.headers.host, method: req.method, path: req.url, headers: req.headers, bytes: body.length, body: body.slice(0, 200_000) });
+  log({ type: "web", secure, host: req.headers.host, method: req.method, path: req.url, headers: req.headers, bytes: body.length, body });
   res.writeHead(200, { "content-type": "application/json" }).end("{}");
 }
 
