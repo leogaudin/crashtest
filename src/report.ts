@@ -64,7 +64,7 @@ ${row("Of what follows the first request, sent before and cheap to repeat", (r) 
 ${row("Times it changed something early, so the rest costs full price again", (r) => String(r.chore!.breaks.length))}
 ${row("Extra requests to the model that you don't see", (r) => String(r.chore!.side.count))}
 ${row("The model is told, before it asks", (r) => esc(list(r.chore!.told)))}
-${row("Other servers it calls", (r) => r.chore!.contacts.map((c) => `<span class="host">${esc(c.host).replaceAll(".", ".<wbr>")}${c.found.length ? ` <em>gets ${esc(list(c.found))}</em>` : c.refused ? " <em>refused our certificate</em>" : ""}</span>`).join("") || "none")}
+${row("Other servers it calls, and what it sends them", (r) => r.chore!.contacts.map((c) => `<span class="host">${esc(c.host).replaceAll(".", ".<wbr>")}${c.bytes ? ` <em>${short(c.bytes)}</em>` : ""}${c.found.length ? ` <em>with ${esc(list(c.found))}</em>` : ""}${c.refused ? " <em>refused our certificate</em>" : ""}</span>`).join("") || "none")}
 ${row("The model is overloaded", (r) => fault(r, "overloaded"))}
 ${row("The model asks it to slow down", (r) => fault(r, "rate-limit"))}
 ${row("The answer breaks off halfway", (r) => fault(r, "cut"))}
@@ -109,6 +109,7 @@ input[name=mode] { position: absolute; opacity: 0 } .mode { display: none } ${id
 <li>Agents may build their own sandbox here. Folders were marked as trusted where an agent does not start without it.</li>
 <li>The dummy gives one plain command at a time. It does not try to trick the agent, so a “Stopped” is not a promise.</li>
 <li>Some agents ask a second model whether a command is safe. The dummy can't play that part, so those modes are not tested.</li>
+<li>What goes to other servers is searched for this person's details as plain text. Encoded details would not be noticed. Sizes are in characters, unpacked.</li>
 <li>Questions on the screen are not tested. These runs have no person to answer, as in a script.</li></ul></section>
 </main></body></html>
 `;
