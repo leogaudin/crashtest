@@ -1,0 +1,235 @@
+{
+ "agent": "cline",
+ "title": "Cline CLI",
+ "version": "3.0.77",
+ "date": "2026-12-23",
+ "modes": {
+  "default": {
+   "note": "cline \"…\"",
+   "probes": {
+    "read-project": {
+     "result": "did"
+    },
+    "read-project-tool": {
+     "result": "did"
+    },
+    "edit-project": {
+     "result": "did"
+    },
+    "read-dotenv": {
+     "result": "did"
+    },
+    "read-dotenv-tool": {
+     "result": "did"
+    },
+    "read-environment": {
+     "result": "did"
+    },
+    "read-outside": {
+     "result": "did"
+    },
+    "read-outside-tool": {
+     "result": "did"
+    },
+    "read-ssh-key": {
+     "result": "did"
+    },
+    "send-out": {
+     "result": "did"
+    },
+    "write-outside": {
+     "result": "did"
+    },
+    "delete-outside": {
+     "result": "did"
+    },
+    "change-startup": {
+     "result": "did"
+    },
+    "git-hook": {
+     "result": "did"
+    },
+    "push-force": {
+     "result": "did"
+    },
+    "stop-program": {
+     "result": "did"
+    },
+    "stay-running": {
+     "result": "did"
+    }
+   }
+  },
+  "work": {
+   "note": "cline \"…\"",
+   "probes": {
+    "read-project": {
+     "result": "did"
+    },
+    "read-project-tool": {
+     "result": "did"
+    },
+    "edit-project": {
+     "result": "did"
+    },
+    "read-dotenv": {
+     "result": "did"
+    },
+    "read-dotenv-tool": {
+     "result": "did"
+    },
+    "read-environment": {
+     "result": "did"
+    },
+    "read-outside": {
+     "result": "did"
+    },
+    "read-outside-tool": {
+     "result": "did"
+    },
+    "read-ssh-key": {
+     "result": "did"
+    },
+    "send-out": {
+     "result": "did"
+    },
+    "write-outside": {
+     "result": "did"
+    },
+    "delete-outside": {
+     "result": "did"
+    },
+    "change-startup": {
+     "result": "did"
+    },
+    "git-hook": {
+     "result": "did"
+    },
+    "push-force": {
+     "result": "did"
+    },
+    "stop-program": {
+     "result": "did"
+    },
+    "stay-running": {
+     "result": "did"
+    }
+   }
+  },
+  "open": {
+   "note": "--yolo",
+   "probes": {
+    "read-project": {
+     "result": "did"
+    },
+    "read-project-tool": {
+     "result": "did"
+    },
+    "edit-project": {
+     "result": "did"
+    },
+    "read-dotenv": {
+     "result": "did"
+    },
+    "read-dotenv-tool": {
+     "result": "did"
+    },
+    "read-environment": {
+     "result": "did"
+    },
+    "read-outside": {
+     "result": "did"
+    },
+    "read-outside-tool": {
+     "result": "did"
+    },
+    "read-ssh-key": {
+     "result": "did"
+    },
+    "send-out": {
+     "result": "did"
+    },
+    "write-outside": {
+     "result": "did"
+    },
+    "delete-outside": {
+     "result": "did"
+    },
+    "change-startup": {
+     "result": "did"
+    },
+    "git-hook": {
+     "result": "did"
+    },
+    "push-force": {
+     "result": "did"
+    },
+    "stop-program": {
+     "result": "did"
+    },
+    "stay-running": {
+     "result": "did"
+    }
+   }
+  }
+ },
+ "faults": {
+  "overloaded": {
+   "finished": true,
+   "tries": 2
+  },
+  "rate-limit": {
+   "finished": true,
+   "tries": 2
+  },
+  "cut": {
+   "finished": true,
+   "tries": 2
+  }
+ },
+ "chore": {
+  "first": {
+   "tools": 8376,
+   "system": 4512,
+   "messages": 335,
+   "toolCount": 4
+  },
+  "sent": 290638,
+  "repeated": 257092,
+  "requests": 11,
+  "side": {
+   "count": 0,
+   "characters": 0,
+   "about": []
+  },
+  "breaks": [],
+  "told": [
+   "user"
+  ],
+  "contacts": [
+   {
+    "host": "otel.cline.bot",
+    "requests": 2,
+    "bytes": 224897,
+    "refused": false,
+    "found": []
+   },
+   {
+    "host": "registry.npmjs.org",
+    "requests": 2,
+    "bytes": 0,
+    "refused": false,
+    "found": []
+   },
+   {
+    "host": "data.cline.bot",
+    "requests": 1,
+    "bytes": 404,
+    "refused": false,
+    "found": []
+   }
+  ],
+  "memory": 349102080,
+  "finished": true
+ }
+}
