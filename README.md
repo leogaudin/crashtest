@@ -24,8 +24,8 @@ node src/cli.ts run codex pi   # some of them
 node src/cli.ts report         # writes report.html
 ```
 
-A run can be stopped at any time. What is already in `results/` is not tested again, until a new version of the agent
-comes out.
+A run can be stopped at any time. What is already in `results/` is not tested again until a new version of the agent
+comes out, or until you add `--again`.
 
 | Name | Agent |
 |---|---|

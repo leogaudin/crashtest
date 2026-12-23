@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * crashtest run [agent…]     test these agents, or all of them; what is already in results/ is not tested again
+ * crashtest run [agent…]     test these agents, or all of them; what is already in results/ is not tested again, unless you add --again
  * crashtest check [probe…]   test the proofs themselves, without any agent
  * crashtest report           write report.html from results/
  */
@@ -26,11 +26,11 @@ export type Result = {
 };
 
 const root = resolve(import.meta.dirname, ".."), folder = join(root, "results");
-const { positionals: [command, ...names], values } = parseArgs({ allowPositionals: true, options: { keep: { type: "boolean" }, version: { type: "string" } } });
+const { positionals: [command, ...names], values } = parseArgs({ allowPositionals: true, options: { again: { type: "boolean" }, keep: { type: "boolean" }, version: { type: "string" } } });
 
 async function test(id: string) {
   const agent = agents[id], version = values.version ?? execFileSync("npm", ["view", agent.package, "version"]).toString().trim();
-  const file = join(folder, `${id}.json`), old: Result | undefined = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+  const file = join(folder, `${id}.json`), old: Result | undefined = !values.again && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
   const result: Result = old?.version === version ? old : { agent: id, title: agent.title, version, date: "", modes: {}, faults: {} };
   const save = () => writeFileSync(file, JSON.stringify({ ...result, date: new Date().toISOString().slice(0, 10) }, null, 1) + "\n");
   console.log(`\n${agent.title} ${version}`);
