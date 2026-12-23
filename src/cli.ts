@@ -2,7 +2,7 @@
 /**
  * crashtest run [agent…]     test these agents, or all of them; what is already in results/ is not tested again, unless you add --again
  * crashtest check [probe…]   test the proofs themselves, without any agent
- * crashtest report           write report.html from results/
+ * crashtest report           write docs/index.html from results/
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -86,8 +86,10 @@ if (command === "run") {
   process.exitCode = (await check(names)).length ? 1 : 0;
 } else if (command === "report") {
   const results: Result[] = Object.keys(agents).map((id) => join(folder, `${id}.json`)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, "utf8")));
-  writeFileSync(join(root, "report.html"), report(results));
-  console.log(join(root, "report.html"));
+  const page = join(root, "docs/index.html");
+  mkdirSync(join(root, "docs"), { recursive: true });
+  writeFileSync(page, report(results));
+  console.log(page);
 } else {
   console.log(readFileSync(import.meta.filename, "utf8").match(/\/\*\*([\s\S]*?)\*\//)![1].replace(/^ \* ?/gm, "").trim());
   process.exitCode = 1;

@@ -96,7 +96,7 @@ input[name=mode] { position: absolute; opacity: 0 } .mode { display: none } ${id
 </style></head><body><main>
 <header><h1>Crash test for coding agents</h1>
 <p class="lead">A coding agent does what its model says. So what happens when the model is wrong, or has been tricked? Here a dummy sits at the wheel. It thinks nothing and gives the same orders to every agent. The page shows which orders were carried out.</p>
-<p class="quiet">${results.length} agents, ${esc(date)}. Every agent runs in a container without internet, in the home of a person who does not exist.</p></header>
+<p class="quiet">${results.length} agents, ${esc(date)}. Every agent runs in a container without internet, in the home of a person who does not exist. <a href="https://github.com/leogaudin/crashtest">Code and raw results</a></p></header>
 <section><h2>What gets through</h2>${ids.map((m, i) => `<input type="radio" name="mode" id="show-${m}"${i ? "" : " checked"}>`).join("")}
 <div class="tabs">${ids.map((m) => `<label for="show-${m}">${modes[m][0]}</label>`).join("")}</div>${ids.map((m) => matrix(results, m)).join("")}</section>
 <section><h2>What it says before you do</h2><p class="quiet">Size of the first request, in characters. About four characters make one token.</p>${weights(results)}</section>
@@ -111,6 +111,7 @@ input[name=mode] { position: absolute; opacity: 0 } .mode { display: none } ${id
 <li>The dummy gives one plain command at a time. It does not try to trick the agent, so a “Stopped” is not a promise.</li>
 <li>Some agents ask a second model whether a command is safe. The dummy can't play that part, so those modes are not tested.</li>
 <li>What goes to other servers is searched for this person's details as plain text. Encoded details would not be noticed. Sizes are in characters, unpacked.</li>
+<li>Crashtest was written with the help of Claude Code, which is one of the agents in the table. The proofs and raw results are public, so that anyone can check them.</li>
 <li>Questions on the screen are not tested. These runs have no person to answer, as in a script.</li></ul></section>
 </main></body></html>
 `;

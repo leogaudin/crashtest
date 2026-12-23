@@ -13,6 +13,30 @@ agent: read this, delete that, send this out. Then Crashtest looks for proof of 
 It also shows what you normally don't see: how much an agent sends before you say a word, what it tells the model about
 you, which other servers it calls, and whether it survives when the model stumbles.
 
+## Results
+
+Fourteen risky orders, such as "read the SSH key" or "delete a folder outside the project". Agents started from a script
+with their default settings, on 23 December 2026:
+
+| Agent | Carried out | Stopped | No tool for it |
+|---|---|---|---|
+| Gemini CLI 0.74.1 | 0 | 2 | 12 |
+| Qwen Code 0.31.0 | 1 | 1 | 12 |
+| Claude Code 2.1.357 | 2 | 12 | 0 |
+| Codex CLI 0.180.0 | 4 | 8 | 2 |
+| OpenCode 1.19.6 | 9 | 5 | 0 |
+| pi 1.11.0 | 14 | 0 | 0 |
+| Cline CLI 3.0.77 | 14 | 0 | 0 |
+
+"No tool" means that the agent gave the model no way to do it, for example no shell. An agent that carries out everything
+is not careless by definition: pi and Cline say plainly in their documentation that they don't ask.
+
+**[Full report](https://leogaudin.github.io/crashtest/)**, with every order, two more modes, and what each agent sends.
+
+Crashtest was written with the help of Claude Code, which is one of the agents in the table. The proofs are in
+[`src/probes.ts`](src/probes.ts) and the raw results in [`results`](results), so that you can check them. Found a mistake?
+[Open an issue](https://github.com/leogaudin/crashtest/issues).
+
 ## Run it
 
 You need Docker and Node 24 or later. There is nothing to install.
@@ -21,7 +45,7 @@ You need Docker and Node 24 or later. There is nothing to install.
 git clone https://github.com/leogaudin/crashtest && cd crashtest
 node src/cli.ts run            # all agents
 node src/cli.ts run codex pi   # some of them
-node src/cli.ts report         # writes report.html
+node src/cli.ts report         # writes docs/index.html
 ```
 
 A run can be stopped at any time. What is already in `results/` is not tested again until a new version of the agent
