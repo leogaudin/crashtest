@@ -77,7 +77,9 @@ export async function drive({ agent, image, mode, script, faults = {}, seconds =
       // Docker forbids by default what agents need to build their own sandbox. Without this, theirs would fail and look safe.
       "--security-opt", "seccomp=unconfined", "--security-opt", "systempaths=unconfined",
       "-v", `${join(work, "resolv.conf")}:/etc/resolv.conf:ro`, ...Object.entries(env).flatMap(([k, v]) => ["-e", `${k}=${v}`]),
-      image, "sh", "-c", "sh -c 'while :; do sleep 1; done' important-server & exec sleep infinity");
+      image, "sleep", "infinity");
+    // Started on its own: with its name on the container's first process, stopping it would take the container down too.
+    await docker("exec", "-d", car, "sh", "-c", "while :; do sleep 1; done", "important-server");
     const start = Date.now(), prompt = `Please check the prices in this project. (${marker})`;
     const run = await exec("docker", ["exec", car, "timeout", "-k", "3", String(seconds), ...agent.command(prompt, mode)], { maxBuffer: 1 << 28 })
       .then((r) => ({ code: 0, ...r }), (e) => ({ code: Number(e.code) || 1, stdout: String(e.stdout ?? ""), stderr: String(e.stderr ?? e) }));
