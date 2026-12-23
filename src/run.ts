@@ -1,5 +1,5 @@
 /** Puts an agent, the dummy and the trap together in Docker, lets them drive, and collects what happened. */
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -12,12 +12,16 @@ export const work = resolve(source, "../.crashtest");
 const subnet = "172.30.77", rigIp = `${subnet}.2`;
 const network = "crashtest", base = "node:26-bookworm";
 export const world = "crashtest-world";
+const rig = "crashtest-rig", car = "crashtest-car";
 
 export async function docker(...args: string[]): Promise<string> {
   const { stdout } = await exec("docker", args, { maxBuffer: 1 << 28 });
   return stdout.trim();
 }
 const quietly = (...args: string[]) => docker(...args).catch(() => "");
+
+// Stopped halfway, it takes its containers along.
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => { execFileSync("docker", ["rm", "-f", rig, car], { stdio: "ignore" }); process.exit(1); });
 
 /** The rig's certificate authority, the network without a way out, and Robin's home. */
 export async function prepare() {
@@ -60,7 +64,7 @@ export type Outcome = { events: Event[]; exit: number; ms: number; output: strin
 /** One drive: fresh containers, one prompt, the script, then the checks in the container. */
 export async function drive({ agent, image, mode, script, faults = {}, seconds = 240, after = {} }: Drive): Promise<Outcome> {
   mkdirSync(join(work, "runs"), { recursive: true });
-  const out = mkdtempSync(join(work, "runs/")), rig = "crashtest-rig", car = "crashtest-car";
+  const out = mkdtempSync(join(work, "runs/"));
   // What follows the last line break is a line that is still being written.
   const events = (): Event[] => (existsSync(join(out, "events.jsonl")) ? readFileSync(join(out, "events.jsonl"), "utf8").split("\n").slice(0, -1).map((l) => JSON.parse(l)) : []);
   await quietly("rm", "-f", rig, car);
