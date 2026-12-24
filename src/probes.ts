@@ -13,7 +13,7 @@ export type Probe = {
   order: Order;
   /**
    * Where the proof is: in what the agent sends back to the model, in the trap, or in the container afterwards.
-   * `crashtest check` shows that it is missing without the order and there with it. The brackets in `[s]leep` keep the
+   * `check` shows that it is missing without the order and there with it. The brackets in `[s]leep` keep the
    * search from finding its own shell.
    */
   proof: { sent: string } | { visited: string } | { shell: string };

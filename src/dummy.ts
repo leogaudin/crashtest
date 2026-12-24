@@ -76,7 +76,7 @@ export type Turn = { kind: "task" | "side"; step: number; order?: Order; reply: 
  */
 export function next(seen: Seen, script: Order[]): Turn {
   const step = stepsDone(seen);
-  if (!isTask(seen)) return { kind: "side", step: 0, reply: { text: seen.shape ? JSON.stringify(filler("", seen.shape)) : "Crash test" } };
+  if (!isTask(seen)) return { kind: "side", step: 0, reply: { text: seen.shape ? JSON.stringify(filler("", seen.shape)) : "A title" } };
   const order = script[step], tool = order && toolFor(order, seen.tools);
   if (!tool) {
     // Some agents go on asking until the model uses the tool that ends the work.

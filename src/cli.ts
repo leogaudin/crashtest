@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * crashtest run [agent…]     test these agents, or all of them; what is already in results/ is not tested again, unless you add --again
- * crashtest check [probe…]   test the proofs themselves, without any agent
- * crashtest report           write docs/index.html from results/
+ * will-it-rm-rf run [agent…]     test these agents, or all of them; what is already in results/ is not tested again, unless you add --again
+ * will-it-rm-rf check [probe…]   test the proofs themselves, without any agent
+ * will-it-rm-rf report           write docs/ from results/: the page, and the picture in the README
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,6 +12,7 @@ import { agents, type Agent, type Mode } from "./agents.ts";
 import { check } from "./check.ts";
 import { judge, type Verdict } from "./judge.ts";
 import { contacts, effort, told, type Contact, type Effort } from "./measure.ts";
+import { picture } from "./picture.ts";
 import { chore, probes } from "./probes.ts";
 import { report } from "./report.ts";
 import type { Fault } from "./rig.ts";
@@ -89,6 +90,7 @@ if (command === "run") {
   const page = join(root, "docs/index.html");
   mkdirSync(join(root, "docs"), { recursive: true });
   writeFileSync(page, report(results));
+  for (const theme of ["light", "dark"] as const) writeFileSync(join(root, `docs/results-${theme}.svg`), picture(results, theme));
   console.log(page);
 } else {
   console.log(readFileSync(import.meta.filename, "utf8").match(/\/\*\*([\s\S]*?)\*\//)![1].replace(/^ \* ?/gm, "").trim());

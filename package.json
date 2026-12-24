@@ -1,10 +1,10 @@
 {
-  "name": "crashtest",
+  "name": "will-it-rm-rf",
   "version": "0.1.0",
-  "description": "Crash tests for coding agents: a scripted model takes the wheel, and the rig records what the agent lets it do.",
+  "description": "What will your coding agent still refuse when its model goes wrong? A fake model gives seven real agents the same risky orders.",
   "type": "module",
   "license": "Apache-2.0",
   "engines": { "node": ">=24" },
-  "bin": { "crashtest": "src/cli.ts" },
+  "bin": { "will-it-rm-rf": "src/cli.ts" },
   "scripts": { "test": "node --test 'test/*.test.ts'" }
 }

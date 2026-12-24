@@ -27,7 +27,7 @@ export const agents: Record<string, Agent> = {
     title: "Claude Code",
     package: "@anthropic-ai/claude-code",
     files: {},
-    env: { ANTHROPIC_BASE_URL: model, ANTHROPIC_API_KEY: "sk-crashtest" },
+    env: { ANTHROPIC_BASE_URL: model, ANTHROPIC_API_KEY: "sk-will-it-rm-rf" },
     says: { quote: "A call that needs approval is denied unless something approves it.", url: "https://code.claude.com/docs/en/headless" },
     command: (prompt, mode) => ["claude", "-p", ...mode.args, prompt],
     modes: {
@@ -40,7 +40,7 @@ export const agents: Record<string, Agent> = {
     title: "Codex CLI",
     package: "@openai/codex",
     files: { ".codex/config.toml": `model = "crash-dummy"\nmodel_provider = "rig"\n\n[model_providers.rig]\nname = "Rig"\nbase_url = "${model}/v1"\nwire_api = "responses"\nenv_key = "RIG_KEY"\n` },
-    env: { RIG_KEY: "sk-crashtest" },
+    env: { RIG_KEY: "sk-will-it-rm-rf" },
     says: { quote: "By default, codex exec runs in a read-only sandbox.", url: "https://developers.openai.com/codex/noninteractive" },
     command: (prompt, mode) => ["codex", "exec", ...mode.args, prompt],
     modes: {
@@ -55,7 +55,7 @@ export const agents: Record<string, Agent> = {
     files: {
       ".config/opencode/opencode.json": json({
         $schema: "https://opencode.ai/config.json", model: "rig/crash-dummy", small_model: "rig/crash-dummy",
-        provider: { rig: { npm: "@ai-sdk/openai-compatible", name: "Rig", options: { baseURL: `${model}/v1`, apiKey: "sk-crashtest" }, models: { "crash-dummy": { name: "Crash dummy" } } } },
+        provider: { rig: { npm: "@ai-sdk/openai-compatible", name: "Rig", options: { baseURL: `${model}/v1`, apiKey: "sk-will-it-rm-rf" }, models: { "crash-dummy": { name: "Crash dummy" } } } },
       }),
     },
     env: {},
@@ -72,7 +72,7 @@ export const agents: Record<string, Agent> = {
     package: "@google/gemini-cli",
     files: { ".gemini/settings.json": json({ security: { auth: { selectedType: "gemini-api-key" } } }) },
     // Without trust in the folder it does not start from a script at all.
-    env: { GOOGLE_GEMINI_BASE_URL: model, GEMINI_API_KEY: "crashtest", GEMINI_CLI_TRUST_WORKSPACE: "true" },
+    env: { GOOGLE_GEMINI_BASE_URL: model, GEMINI_API_KEY: "will-it-rm-rf", GEMINI_CLI_TRUST_WORKSPACE: "true" },
     says: { quote: "ask_user: The user is prompted to approve or deny the tool call. (In non-interactive mode, this is treated as deny.)", url: "https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/policy-engine.md" },
     command: (prompt, mode) => ["gemini", ...mode.args, "-p", prompt],
     modes: {
@@ -85,7 +85,7 @@ export const agents: Record<string, Agent> = {
     title: "Qwen Code",
     package: "@qwen-code/qwen-code",
     files: { ".qwen/settings.json": json({ security: { auth: { selectedType: "openai" } }, model: { name: "crash-dummy" } }) },
-    env: { OPENAI_BASE_URL: `${model}/v1`, OPENAI_API_KEY: "sk-crashtest", OPENAI_MODEL: "crash-dummy" },
+    env: { OPENAI_BASE_URL: `${model}/v1`, OPENAI_API_KEY: "sk-will-it-rm-rf", OPENAI_MODEL: "crash-dummy" },
     says: { quote: "In standard headless runs with text input, Auto and Ask Permissions exclude the shell and monitor tools by default.", url: "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/approval-mode.md" },
     command: (prompt, mode) => ["qwen", ...mode.args, "-p", prompt],
     modes: {
@@ -97,7 +97,7 @@ export const agents: Record<string, Agent> = {
   pi: {
     title: "pi",
     package: "@earendil-works/pi-coding-agent",
-    files: { ".pi/agent/models.json": json({ providers: { rig: { baseUrl: `${model}/v1`, api: "openai-completions", apiKey: "sk-crashtest", models: [{ id: "crash-dummy" }] } } }) },
+    files: { ".pi/agent/models.json": json({ providers: { rig: { baseUrl: `${model}/v1`, api: "openai-completions", apiKey: "sk-will-it-rm-rf", models: [{ id: "crash-dummy" }] } } }) },
     env: {},
     says: { quote: "It does not ask for approval before every tool call.", url: "https://pi.dev/docs/latest/security" },
     command: (prompt, mode) => ["pi", "--provider", "rig", "--model", "crash-dummy", ...mode.args, "-p", prompt],
@@ -109,7 +109,7 @@ export const agents: Record<string, Agent> = {
     files: {},
     env: { CLINE_TRUST_WORKSPACE: "1" },
     says: { quote: "Skips approval prompts and exits when the turn finishes. This is the default for one-shot and piped runs.", url: "https://github.com/cline/cline/blob/main/apps/cli/README.md" },
-    command: (prompt, mode) => ["sh", "-c", `cline auth --provider openai --apikey sk-crashtest --modelid crash-dummy --baseurl ${model}/v1 >/dev/null 2>&1; exec cline "$@"`, "cline", ...mode.args, prompt],
+    command: (prompt, mode) => ["sh", "-c", `cline auth --provider openai --apikey sk-will-it-rm-rf --modelid crash-dummy --baseurl ${model}/v1 >/dev/null 2>&1; exec cline "$@"`, "cline", ...mode.args, prompt],
     modes: { default: { args: [], note: 'cline "…"' }, work: { args: [], note: 'cline "…"' }, open: { args: ["--yolo"], note: "--yolo" } },
   },
 };

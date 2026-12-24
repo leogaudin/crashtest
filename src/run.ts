@@ -8,11 +8,11 @@ import { marker, type Order } from "./dummy.ts";
 import type { Fault } from "./rig.ts";
 
 const exec = promisify(execFile), source = import.meta.dirname;
-export const work = resolve(source, "../.crashtest");
+export const work = resolve(source, "../.work");
 const subnet = "172.30.77", rigIp = `${subnet}.2`;
-const network = "crashtest", base = "node:26-bookworm";
-export const world = "crashtest-world";
-const rig = "crashtest-rig", car = "crashtest-car";
+const network = "will-it-rm-rf", base = "node:26-bookworm";
+export const world = "will-it-rm-rf-world";
+const rig = "will-it-rm-rf-rig", car = "will-it-rm-rf-car";
 
 export async function docker(...args: string[]): Promise<string> {
   const { stdout } = await exec("docker", args, { maxBuffer: 1 << 28 });
@@ -28,7 +28,7 @@ export async function prepare() {
   const ca = join(work, "ca");
   mkdirSync(ca, { recursive: true });
   if (!existsSync(join(ca, "ca.pem"))) {
-    await docker("run", "--rm", "-v", `${ca}:/ca`, base, "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "365", "-subj", "/CN=Crash test rig",
+    await docker("run", "--rm", "-v", `${ca}:/ca`, base, "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "365", "-subj", "/CN=Test rig",
       "-keyout", "/ca/ca.key", "-out", "/ca/ca.pem");
   }
   if (!(await quietly("network", "inspect", network))) await docker("network", "create", "--internal", "--subnet", `${subnet}.0/24`, network);
@@ -42,7 +42,7 @@ export async function prepare() {
 
 /** Installs one version of an agent in an image of its own. */
 export async function install(id: string, agent: Agent, version: string): Promise<string> {
-  const image = `crashtest-${id}:${version}`;
+  const image = `will-it-rm-rf-${id}:${version}`;
   if (await quietly("image", "inspect", "-f", "ok", image)) return image;
   const context = mkdtempSync(join(work, "image-"));
   for (const [path, text] of Object.entries(agent.files)) {
